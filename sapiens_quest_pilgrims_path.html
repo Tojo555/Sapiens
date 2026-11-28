@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Pilgrim's Path</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap">
+<style>
+  /* Layout: same one-card-at-a-time quest engine as the Emperor's Road, re-skinned as a lantern-lit mountain path with a station tracker. */
+  :root {
+    --bg: #eef2f1;
+    --surface: #ffffff;
+    --surface-2: #e1e9e7;
+    --text: #17242a;
+    --muted: #55666b;
+    --border: #cad7d4;
+    --accent: #1d5c66;      /* deep mountain teal */
+    --accent-ink: #ffffff;
+    --gold: #9a5f0c;        /* lantern saffron */
+    --good: #2f7d4f;
+    --good-bg: #e3f3e9;
+    --bad: #b3402f;
+    --bad-bg: #fbe7e3;
+    --hint-bg: #f7ead2;
+    --shadow: 0 2px 10px rgba(20, 50, 56, 0.12);
+    --display: "Cinzel", Georgia, "Times New Roman", serif;
+    --serif: Georgia, "Times New Roman", serif;
+    --body: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f171a; --surface: #172327; --surface-2: #1f2f34; --text: #e8f0ef;
+      --muted: #a3b5b8; --border: #2f4247; --accent: #7cc5cf; --accent-ink: #0b1a1d;
+      --gold: #f0b45c; --good: #6fd197; --good-bg: #17301f; --bad: #f08a78; --bad-bg: #3a1c17;
+      --hint-bg: #3a2f17; --shadow: 0 2px 10px rgba(0, 0, 0, 0.5); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f171a; --surface: #172327; --surface-2: #1f2f34; --text: #e8f0ef;
+    --muted: #a3b5b8; --border: #2f4247; --accent: #7cc5cf; --accent-ink: #0b1a1d;
+    --gold: #f0b45c; --good: #6fd197; --good-bg: #17301f; --bad: #f08a78; --bad-bg: #3a1c17;
+    --hint-bg: #3a2f17; --shadow: 0 2px 10px rgba(0, 0, 0, 0.5); color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.5; font-size: 17px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding-block: 14px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .stamp { text-align: right; font-size: 12.5px; font-style: italic; color: var(--muted); margin: 0 0 6px; }
+  h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0; text-wrap: balance; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 10px; flex-wrap: wrap; }
+  .score-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: 15px; box-shadow: var(--shadow); color: var(--gold); font-variant-numeric: tabular-nums; }
+  .powerups { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .road { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .road li { flex: 1 1 90px; min-width: 0; text-align: center; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; padding: 6px 4px; border-radius: 8px; border: 1px dashed var(--border); color: var(--muted); background: transparent; }
+  .road li.done { background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); font-weight: 700; }
+  .road li.now { border: 2px solid var(--accent); color: var(--text); font-weight: 700; background: var(--surface); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+  .badge { display: inline-block; font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; }
+  .card h2 { font-size: 24px; margin-bottom: 8px; }
+  .prompt { font-size: 18px; margin: 10px 0 14px; }
+  .meta { font-size: 14px; color: var(--muted); }
+  .hero { text-align: center; padding: 8px 0 4px; }
+  .hero .emoji { font-size: 54px; }
+  .hero h1 { font-family: var(--display); font-size: 36px; letter-spacing: 0.03em; margin: 6px 0; color: var(--accent); }
+  .rules { text-align: left; background: var(--surface-2); border-radius: 12px; padding: 12px 16px; margin: 16px 0; font-size: 15.5px; }
+  .rules ul { margin: 6px 0 0; padding-left: 20px; }
+  .rules li { margin: 3px 0; }
+  button { font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 10px 14px; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  button.ghost { background: transparent; }
+  .opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px 14px; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt.right { background: var(--good-bg); border-color: var(--good); color: var(--text); }
+  .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--text); }
+  .opt.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 88px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; resize: vertical; }
+  textarea:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  label.field { display: block; font-weight: 700; font-size: 14.5px; margin: 14px 0 4px; }
+  .fieldhelp { display: block; font-weight: 400; color: var(--muted); font-size: 13.5px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .hintbox { background: var(--hint-bg); border-left: 5px solid var(--gold); border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: 15.5px; }
+  .feedback { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 15.5px; }
+  .feedback.good { background: var(--good-bg); }
+  .feedback.bad { background: var(--bad-bg); }
+  .feedback ul { margin: 6px 0 0; padding-left: 20px; }
+  .feedback li { margin: 4px 0; }
+  .scorebox { margin-top: 16px; padding: 12px; border: 2px dashed var(--border); border-radius: 12px; }
+  .scorebox p { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+  .scorebtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .scorebtns button { min-width: 46px; font-weight: 700; }
+  .scorebtns button.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .scorelabels { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-top: 6px; gap: 10px; }
+  .master { margin-top: 14px; background: var(--good-bg); border-left: 5px solid var(--good); border-radius: 8px; padding: 10px 14px; }
+  .master p { margin: 6px 0 0; font-size: 16px; }
+  .master ul { margin: 6px 0 0; padding-left: 20px; font-size: 16px; }
+  .master li { margin: 4px 0; }
+  .refresher { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; font-size: 15.5px; }
+  .refresher summary { cursor: pointer; font-weight: 700; }
+  .refresher ul { margin: 8px 0 2px; padding-left: 20px; }
+  .refresher li { margin: 4px 0; }
+  .critic { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; font-size: 15.5px; }
+  .critic strong { font-family: var(--display); letter-spacing: 0.04em; color: var(--accent); font-size: 13px; display: block; margin-bottom: 2px; }
+  .critic p { margin: 0; }
+  .timer { font-size: 44px; font-weight: 800; text-align: center; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .final-score { font-size: 56px; font-weight: 800; text-align: center; color: var(--gold); margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .rank { text-align: center; font-family: var(--display); font-size: 24px; margin-bottom: 10px; color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; margin: 10px 0; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .sent { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: var(--bg); }
+  .sent p { margin: 0 0 8px; font-size: 16.5px; }
+  .labbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .labbtns button { padding: 6px 10px; font-size: 14px; }
+  .labbtns button.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .labbtns button.right { background: var(--good-bg); border-color: var(--good); color: var(--text); font-weight: 700; opacity: 1; }
+  .labbtns button.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--text); opacity: 1; }
+  .items { margin: 4px 0 0; padding-left: 20px; }
+  .items li { margin: 6px 0; }
+  .navrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: -4px 0 12px; }
+  .navrow .grp { display: flex; gap: 6px; flex-wrap: wrap; }
+  button.small { padding: 6px 12px; font-size: 14px; }
+  .confirm { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; background: var(--bad-bg); border-radius: 10px; padding: 6px 10px; }
+  button.danger { background: var(--bad); color: var(--surface); border-color: var(--bad); font-weight: 700; }
+  .foot { margin-top: 22px; font-size: 12.5px; color: var(--muted); text-align: center; }
+  @media (max-width: 480px) {
+    body { font-size: 16px; }
+    .hero h1 { font-size: 28px; }
+    .card { padding: 16px; }
+    .road li { flex-basis: 30%; font-size: 11px; }
+  }
+</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)} body{margin:0} [hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <p class="stamp">Prepared with AI support, reviewed by Mr. Johnson</p>
+  <div class="topbar" id="topbar" hidden>
+    <div class="score-pill" id="scorePill">🏮 0 lanterns</div>
+    <div class="powerups" id="powerStatus"></div>
+  </div>
+  <ol class="road" id="road" hidden aria-label="Stations on the Pilgrim's Path"></ol>
+  <main id="stage" aria-live="polite"></main>
+  <p class="foot">Sapiens Quest · Chapter 12, “The Law of Religion” · A reading diagnostic game</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Content ----------
+  var LABELS2 = ["Not yet", "Getting there", "Nailed it"];
+
+  var CARDS = [
+    // ===== Level 1: The Scribe's Table · Homework Check =====
+    { id: "1A", level: 1, type: "steps", max: 2,
+      title: "Card 1A · Your Two Answers",
+      prompt: "Your homework asked: “Do religions bring people together or divide them?” Copy in your answer from before you read, then your answer now.",
+      fields: [
+        { label: "Before I read, I said… Now I say…", help: "Write both answers." },
+        { label: "What in the chapter changed my answer, or made it stronger", help: "Name something specific: a story, a claim or an example." }
+      ],
+      masterTitle: "🗝️ What Mr. Johnson is listening for",
+      masterList: [
+        "Both answers give a reason, not just “together” or “divide.”",
+        "The third answer points to something specific in Chapter 12, such as Rome and the Christians, Paul spreading Christianity, the St. Bartholomew’s Day massacre or Buddhism spreading across Asia.",
+        "Noticing Harari’s twist: he opens the chapter with pilgrims from Mesopotamia, Mali, the Asian steppes and India circling the Ka’aba together, and calls religion the third great unifier of humankind. Yet his own examples, like Christians killing Christians, show religion dividing people too.",
+        "Changing your mind and keeping your mind are both fine. The reason is what counts."
+      ],
+      hint: "Did Harari show religions uniting people, dividing them, or both? Find one example of each.",
+      labels: LABELS2 },
+
+    { id: "1B", level: 1, type: "mc", max: 1,
+      title: "Card 1B · The Underlined Definition",
+      prompt: "You underlined Harari’s definition of religion. Which choice matches it?",
+      options: [
+        "A belief in one or more gods who created the world and who reward people for living good lives",
+        "Any story that millions of strangers believe together, such as money, nations or laws",
+        "A set of rituals and prayers that a community performs together in a holy place",
+        "A system of human norms and values that rests on belief in a superhuman order"
+      ],
+      correct: 3,
+      explain: "Harari’s definition has two parts: (1) norms and values, meaning rules for how to live, and (2) a superhuman order that believers think no human invented. The first choice is too narrow: it requires gods, and Harari counts Buddhism, where gods aren’t central. The second is too broad: that’s a shared fiction or imagined order from Chapters 2 and 6, and Harari doesn’t call money a religion. The third describes what religions do, not what they are.",
+      hint: "His definition never mentions gods. It has two parts: rules for living, and where those rules are believed to come from." },
+
+    { id: "1C", level: 1, type: "steps", max: 2,
+      title: "Card 1C · Test Your Prediction",
+      prompt: "Before reading, you predicted whether a religion with many gods or one god would be more accepting of other people’s beliefs. Now test your prediction against Harari.",
+      fields: [
+        { label: "My prediction, and my reason" },
+        { label: "Harari’s answer and his reason. Is it the same as mine? Do I agree with him now?", help: "You don’t have to agree with Harari. Just explain which reason you find stronger." }
+      ],
+      masterTitle: "🗝️ What Mr. Johnson is listening for",
+      masterList: [
+        "Harari’s answer: polytheists were usually more tolerant, because someone who already worships many partial gods has no trouble accepting that other people worship other gods. Monotheists believed only their god was real, which made other faiths look like dangerous mistakes.",
+        "If you predicted one god (for example, “everyone is loved by the same God”), that is a real argument that many people make. Now you can weigh it against Harari’s evidence.",
+        "Separating “Harari says” from “this is true.” Reading Harari doesn’t mean you have to agree with him."
+      ],
+      hint: "Picture a Roman who worships twenty gods meeting a traveler with a new one. What does Harari say happens?",
+      labels: LABELS2 },
+
+    // ===== Level 2: The Climb =====
+    { id: "2B", level: 2, type: "mc", max: 1,
+      title: "Step 1 of 4 · Fate Doesn’t Care",
+      prompt: "Many polytheists believed in one supreme power above all the gods, like the Greek idea of Fate. So why did they still pray to smaller gods?",
+      options: [
+        "The supreme power was evil, so people needed smaller gods to protect them from its harm",
+        "The supreme power had no interests or favorites, so asking it for help was pointless",
+        "Only priests were allowed to speak to the supreme power, so ordinary people prayed to smaller gods",
+        "The smaller gods were stronger than the supreme power when it came to matters of daily life"
+      ],
+      correct: 1,
+      explain: "Harari says the supreme power of polytheism is impartial. It doesn’t care about human wishes, so there’s no point asking it for a good harvest. People turned to the partial, specialized gods, who had interests and could be bargained with. An evil supreme power is closer to dualism, which comes later in the chapter.",
+      hint: "Even Zeus had to obey Fate. Would Fate change its mind because a farmer asked nicely?" },
+
+    { id: "2C", level: 2, type: "mc", max: 1,
+      title: "Step 2 of 4 · Rome and the Christians",
+      prompt: "According to Harari, why did polytheist Rome persecute Christians at all?",
+      options: [
+        "Christians refused to honor Rome’s gods and the emperor, which Rome saw as disloyalty",
+        "Roman priests studied Christian teachings and decided that they were false",
+        "Christians were raising armies in the provinces to try to overthrow the emperor",
+        "Rome banned every foreign god and punished anyone who worshipped one"
+      ],
+      correct: 0,
+      explain: "Harari stresses that the problem was political, not theological. Rome expected subjects to honor its gods and the emperor alongside their own gods. Christians refused, which looked like rebellion. Rome didn’t ban foreign gods. It added gods like Isis and Cybele to its temples.",
+      hint: "Rome happily added Egyptian and Asian gods. So what was different about the Christians?" },
+
+    { id: "2D", level: 2, type: "mc", max: 1,
+      title: "Step 3 of 4 · Saints and Syncretism",
+      prompt: "Harari points to Catholic patron saints as an example of syncretism. What is his point?",
+      options: [
+        "Saints were the Devil’s helpers, which shows that Christianity absorbed the ideas of dualism",
+        "Saints were added so that missionaries could convert Buddhists across Asia more quickly",
+        "Saints for countries, jobs and illnesses work like polytheism’s gods, and some were old gods in disguise",
+        "Saints show that monotheism replaced every older belief completely, leaving nothing behind"
+      ],
+      correct: 2,
+      explain: "Syncretism means blending traditions. Harari says monotheism “expelled the gods through the front door” and took them back “through the side window”: St George for England, St Apollonia for toothaches, much like Jupiter protecting Rome. Some saints were old gods in disguise. Ireland’s chief goddess Brigid became St Brigit. Many Catholics would say they honor saints rather than worship them, so this is Harari’s outsider’s view, not theirs. The Devil does come up in the chapter, but as an example of dualism, not saints.",
+      hint: "Who protected England? Who helped with toothaches? Who protected Rome before Christianity?" },
+
+    { id: "2E", level: 2, type: "mc", max: 1,
+      title: "Step 4 of 4 · Good vs. Evil",
+      prompt: "Dualist religions, like Zoroastrianism, say a good power and an evil power are at war. What does dualism explain well, and what problem does it face instead?",
+      options: [
+        "It explains why the world has order, but it can’t explain why there is so much evil",
+        "It explains why people need many gods, but it can’t explain why some gods are stronger",
+        "It explains why religions spread, but it can’t explain why some religions disappear",
+        "It explains why evil exists, but it can’t explain who made the laws both powers obey"
+      ],
+      correct: 3,
+      explain: "Evil is easy for dualism: an independent evil power causes it. That’s the problem of evil that monotheism struggles with: why would an all-good, all-powerful God allow suffering? Dualism has its own weak spot, the problem of order: if two powers are fighting, who set the rules of the battle? The first choice swaps the two problems.",
+      hint: "Each system has a weak spot. Monotheism’s is evil. What would dualism’s be?" },
+
+    { id: "3A", level: 3, type: "mc", max: 1,
+      title: "Card 3A · Choose the T",
+      prompt: "Question: “Is Harari right that polytheism was more tolerant than monotheism?” Which topic sentence would best start a TEAM paragraph?",
+      refresherTitle: "📚 TEAM (tap to open or close)",
+      refresher: [
+        "T · Topic sentence: states your claim and previews your evidence.",
+        "E · Evidence: a specific example or fact from the text that supports the claim.",
+        "A · Analysis: explains HOW or WHY the evidence proves the claim.",
+        "M · Merging sentence: sums up the idea and glides into what’s next."
+      ],
+      options: [
+        "Chapter 12 of Sapiens explains how religions with many gods and religions with one god treated people of other faiths.",
+        "Harari is mostly right that polytheism was more tolerant, because tolerance is one of the most important values any society can have.",
+        "Harari is mostly right that polytheism was more tolerant, as Rome’s welcome of foreign gods and its rare persecutions of Christians show.",
+        "Religion has divided people throughout all of human history, which is why Harari wrote so much about tolerance in Chapter 12."
+      ],
+      correct: 2,
+      explain: "The third choice makes a claim someone could argue with and previews the evidence (Rome’s foreign gods, few persecutions). The first is a summary, not a claim. The second has a claim, but its reason is about why tolerance matters, not about why Harari is right, and it previews no evidence. The fourth is too broad: it could open a whole book.",
+      hint: "A strong T passes two tests: could someone disagree with it, and does it tell you what evidence is coming?" },
+
+    { id: "3B", level: 3, type: "mc", max: 1,
+      title: "Card 3B · Choose the E",
+      prompt: "Topic sentence: “Harari is mostly right that polytheism was more tolerant, as Rome’s welcome of foreign gods and its rare persecutions of Christians show.” Which evidence fits best?",
+      options: [
+        "Harari defines religion as a system of human norms and values that rests on belief in a superhuman order.",
+        "Harari explains that Buddhism teaches that suffering comes from craving, and that training the mind can end it.",
+        "Many people today believe that religions with one god teach that every person is equal in the eyes of God.",
+        "According to Harari, Rome added gods like Isis and Cybele to its temples, and in 300 years it launched no more than four general persecutions of Christians."
+      ],
+      correct: 3,
+      explain: "The last choice is specific and does exactly what the T promised: foreign gods and rare persecutions. The first and second are accurate, but they belong in a different paragraph. The third isn’t from the chapter and doesn’t show tolerance in history.",
+      hint: "Your T made two promises. Which choice keeps both?" },
+
+    { id: "3C", level: 3, type: "mc", max: 1,
+      title: "Card 3C · Choose the A",
+      prompt: "Evidence: “Rome added gods like Isis and Cybele to its temples.” Which sentence actually explains HOW or WHY this proves Rome was tolerant?",
+      options: [
+        "Because Romans already believed each god ruled one part of life, a new god from Egypt didn’t threaten their system, so welcoming it cost them nothing.",
+        "This shows that Rome added Isis and Cybele to its temples and did not persecute Christians very often.",
+        "Rome was one of the largest and most powerful empires in history, and it lasted for hundreds of years.",
+        "This is one of the most interesting and important pieces of evidence in the whole of Chapter 12."
+      ],
+      correct: 0,
+      explain: "The first choice explains the mechanism: in a system of specialized gods, one more god just adds a new specialist. The second only repeats the evidence, which is the most common analysis mistake. The third is off topic. The fourth praises the evidence without explaining anything.",
+      hint: "Good analysis usually contains “because,” “so” or “which means.” If you delete the sentence and the paragraph loses nothing, it was just repeating." },
+
+    { id: "3D", level: 3, type: "mc", max: 1,
+      title: "Card 3D · Choose the M",
+      prompt: "Which merging sentence best finishes the paragraph? Remember: M sums up the idea and glides into what’s next.",
+      options: [
+        "In conclusion, Harari is mostly right that polytheism was more tolerant than monotheism was.",
+        "So a system with room for many gods also made room for strangers’ gods, which raises the next question: what changed when believers decided only one god was real?",
+        "Also, the St. Bartholomew’s Day massacre killed thousands of French Protestants in a single day in 1572.",
+        "Rome was a polytheist empire, and the people of Rome believed in many different gods."
+      ],
+      correct: 1,
+      explain: "The second choice sums up the idea in new words and then glides forward to monotheism, which is where a second paragraph would go. The first just repeats the T. The third adds new evidence, which belongs in another paragraph. The fourth restates a fact.",
+      hint: "Which choice looks backward and forward at the same time?" },
+
+    { id: "4A", level: 4, type: "mc", max: 1,
+      title: "Card 4A · A Critic Speaks: Peter Garnsey",
+      critic: { name: "Peter Garnsey · classicist, Cambridge", text: "Garnsey studied religious tolerance in the ancient world. He argued that Rome had no principle of tolerance. It accepted cults that seemed harmless and crushed ones it saw as a threat, such as the worshippers of Bacchus in 186 BC and, later, the Druids of Gaul and Britain." },
+      prompt: "How does Garnsey’s view affect Harari’s claim that polytheism was tolerant?",
+      options: [
+        "It completely disproves Harari, because if Rome ever crushed a religion, polytheism could not have been tolerant at all",
+        "It doesn’t affect Harari, because Garnsey studied ancient Rome and Harari was writing about religion in general",
+        "It proves Harari right, because Garnsey agrees that Rome welcomed some foreign gods, like Isis, into its temples",
+        "It weakens the idea that many gods caused the tolerance, though Harari himself says Rome punished Christians for political reasons"
+      ],
+      correct: 3,
+      explain: "Garnsey suggests politics, not the number of gods, decided what Rome tolerated. That weakens the link between polytheism and tolerance. But Harari already admits Rome persecuted Christians for political disloyalty, so he could reply that Rome rarely punished people for their beliefs alone. The first choice claims too much. The second dismisses a critic who speaks directly to Harari’s main example. The third twists Garnsey into support.",
+      hint: "Does Garnsey say Rome was cruel, or that something other than its gods decided what it allowed?" },
+
+    { id: "4B", level: 4, type: "mc", max: 1,
+      title: "Card 4B · Find the Counterexample",
+      prompt: "A critic wants to challenge Harari’s claim that monotheism tends to be less tolerant. Which piece of evidence would help the critic most?",
+      options: [
+        "Akhenaten, the first known ruler to worship one god, tried to stop the worship of Egypt’s other gods during his reign",
+        "When Spain expelled its Jews in 1492, the Muslim Ottoman sultan Bayezid II welcomed them into his empire",
+        "Many people today belong to religions with one god, and most of those believers live peacefully with their neighbors",
+        "Harari grew up in Israel, so he may have strong personal feelings about religion that shape how he writes about it"
+      ],
+      correct: 1,
+      explain: "The Ottoman case is specific and historical, and it cuts against Harari’s pattern: a Muslim ruler took in thousands of Jewish refugees, who went on to build communities in cities like Istanbul and Thessaloniki. (Notice that Spain’s Catholic rulers did the expelling, so the same story also shows monotheist intolerance, which a fair critic would admit.) Akhenaten actually supports Harari. The third choice is vague and about today, not the history Harari describes. The last choice attacks the author instead of the argument.",
+      hint: "The best counterexample is specific, historical and goes against Harari’s pattern." },
+
+    { id: "5A", level: 5, type: "label", max: 6,
+      title: "Card 5A · Will It Hold a Paragraph?",
+      prompt: "Only one kind of question can carry a TEAM paragraph about Chapter 12. Sort these carefully. Some of them are disguised.",
+      refresherTitle: "📚 Three kinds of questions (tap to open or close)",
+      refresher: [
+        "Arguable: careful readers could answer it differently, and Chapter 12 gives evidence for more than one answer.",
+        "Fact question: the book gives one answer you can find and copy, even if the question starts with “why.”",
+        "Too big: it can’t be answered with evidence from Chapter 12, because it’s about the whole world or the future."
+      ],
+      choices: ["Arguable", "Fact question", "Too big"],
+      sentences: [
+        { text: "Why does Harari say the Greeks never offered sacrifices to Fate?", correct: 1 },
+        { text: "Is Harari’s comparison between Rome’s persecutions and the St Bartholomew’s Day Massacre a fair one?", correct: 0 },
+        { text: "Is religion good or bad for the world?", correct: 2 },
+        { text: "According to Harari, what problem does dualism have that monotheism doesn’t?", correct: 1 },
+        { text: "Will religion still matter in a hundred years?", correct: 2 },
+        { text: "Is Harari right that Soviet Communism was no less a religion than Islam?", correct: 0 }
+      ],
+      explain: "The traps: a “why” question can still be a fact question if Harari gives the answer (the Greeks didn’t sacrifice to Fate because it has no interests). “According to Harari” usually signals a fact question too. Arguable questions ask whether something is fair, right or proven, and the chapter gives evidence on more than one side. The “too big” questions are real questions, but Chapter 12 can’t answer them, so a paragraph about them would turn into opinion without evidence.",
+      hint: "For each question ask: could I find the answer in one place in the chapter? If yes, it’s a fact. If the chapter can’t help at all, it’s too big." },
+
+    { id: "5B", level: 5, type: "think", max: 0,
+      title: "Card 5B · Forge Your Questions",
+      prompt: "Your turn. Write two arguable questions about Chapter 12. Start from one of your ⭐ claims or the question you brought from your homework if you can. Talk them over with Mr. Johnson, then pick one.",
+      fields: [
+        { label: "Question 1", help: "Starters: Is Harari right that…? · Is it fair to…? · Does Harari prove…? · Which is stronger…?" },
+        { label: "Question 2" },
+        { label: "The question I’ll write about, and how someone could disagree with my answer" }
+      ],
+      revealLabel: "💡 Show sample questions",
+      masterList: [
+        "Is Harari right that polytheism was more tolerant than monotheism?",
+        "Is it fair to call liberalism, or human rights, a religion?",
+        "Does Harari’s definition of religion work, or does it include too much?",
+        "Was Rome’s treatment of Christians about religion or about politics?",
+        "Is Harari right that Soviet Communism was “no less a religion than Islam”?",
+        "Is Buddhism better described as a religion or a philosophy?"
+      ] },
+
+    { id: "5C", level: 5, type: "steps", max: 4,
+      title: "Card 5C · Build Your Topic Sentence",
+      prompt: "Turn your chosen question into a topic sentence, one step at a time.",
+      fields: [
+        { label: "Q · My question" },
+        { label: "P · My position, in a few words", help: "Yes, no or partly. If partly, say which part." },
+        { label: "R · My main reason", help: "Start with “because…”" },
+        { label: "P · My preview", help: "Which evidence from Chapter 12 will I use?" },
+        { label: "My topic sentence, all put together" }
+      ],
+      masterTitle: "🗝️ The three tests for a topic sentence",
+      masterList: [
+        "Arguable: could a careful reader disagree?",
+        "Specific: does it name Harari, a claim or a concrete idea, not “religion” in general?",
+        "Previews the evidence: does it tell the reader what proof is coming?",
+        "Example: “Calling liberalism a religion is only partly fair, because, like the Communism in Harari’s example, it treats human rights as beyond question, yet voters can openly debate and change its laws.”",
+        "Scoring: up to 4 points for the finished sentence."
+      ],
+      hint: "If you get stuck, start your sentence with “Harari is right / wrong / partly right that…”",
+      saveReminder: true,
+      labels: ["Not yet", "Ready to build"] },
+
+    // ===== Level 6: The Crossroads (no points) =====
+    { id: "CR", level: 6, type: "choice", max: 0,
+      title: "The Crossroads · Choose a Path",
+      prompt: "Two paths lead on from here. Mr. Johnson chooses which one you take. There are no points at the Crossroads.",
+      paths: [
+        { key: "A", go: "6B", label: "Path A · Look ahead to Chapter 13", desc: "Talk through a few questions and new words, then get your reading for next time." },
+        { key: "B", go: "6A", label: "Path B · Draft your TEAM paragraph", desc: "Build a full paragraph from the topic sentence you just wrote." }
+      ] },
+
+    { id: "6A", level: 6, type: "think", max: 0, endAfter: true, backTo: "CR",
+      title: "Path B · Draft Your TEAM Paragraph",
+      prompt: "Draft the whole paragraph now, starting from the topic sentence you just built.",
+      fields: [
+        { label: "T · Topic sentence", help: "Paste in your sentence from Card 5C." },
+        { label: "E · Evidence", help: "A specific example from Chapter 12, or a critic’s evidence." },
+        { label: "A · Analysis", help: "HOW or WHY does the evidence prove your T? You can write more than one A." },
+        { label: "M · Merging sentence", help: "Sum up the idea and glide into what’s next." }
+      ],
+      revealLabel: "💡 Show the checklist",
+      masterList: [
+        "T: arguable, specific, and previews the evidence.",
+        "E: specific, from the chapter or a named critic, and keeps the T’s promise.",
+        "A: uses “because,” “so” or “which means,” and explains instead of repeating.",
+        "M: sums up in new words, adds no new evidence, and glides forward."
+      ] },
+
+    { id: "6B", level: 6, type: "think", max: 0, backTo: "CR",
+      title: "Path A · Card 1 · Did It Have to Happen?",
+      writeBox: true,
+      prompt: "Think of something in your life that seems like it had to happen: a team winning a final, a friendship starting, ending up at your school. Could it have gone differently? What small thing could have changed it?",
+      hint: "Look for the moment where things could have turned the other way." },
+
+    { id: "6C", level: 6, type: "think", max: 0,
+      title: "Path A · Card 2 · Winners and Losers",
+      writeBox: true,
+      prompt: "In Chapter 12, Christianity and Islam spread across much of the world, while Manichaeism, once found from China to North Africa, disappeared. Did the winners win because they were better? What else could explain it? There’s no model answer here, because Chapter 13 takes on exactly this question." },
+
+    { id: "6D", level: 6, type: "think", max: 0,
+      title: "Path A · Card 3 · Words to Unlock",
+      prompt: "These words will show up in Chapter 13, “The Secret of Success.” Read them now so they don’t slow you down later.",
+      items: [
+        "Hindsight: looking back at something after it happened.",
+        "Hindsight bias: believing, after the fact, that an outcome was obvious all along.",
+        "Deterministic: when an outcome is fixed in advance and can’t turn out any other way.",
+        "Inevitable: certain to happen.",
+        "Chaotic system: a system where tiny changes can lead to huge differences, so it’s very hard to predict.",
+        "Level one vs. level two chaos: a level one system (like the weather) doesn’t react to predictions about it; a level two system (like a stock market) does.",
+        "Meme: an idea or habit that spreads from mind to mind.",
+        "Game theory: the study of choices when each player’s best move depends on what the others do."
+      ] },
+
+    { id: "6E", level: 6, type: "think", max: 0,
+      title: "Path A · Write These Down",
+      writeBox: true,
+      prompt: "Before Session 11:",
+      items: [
+        "Read Chapter 13, “The Secret of Success.”",
+        "Before you read, write one or two sentences: “Do things in history happen for a reason?”",
+        "While reading, underline the one sentence you think states Harari’s main claim."
+      ] }
+  ];
+
+  var LEVEL_INFO = {
+    1: { name: "Station 1 · The Scribe’s Table", sub: "Homework Check", place: "Scribe’s Table" },
+    2: { name: "Station 2 · The Climb", sub: "Four Steps Up", place: "The Climb" },
+    3: { name: "Station 3 · The Builder’s Workshop", sub: "Build with TEAM", place: "Workshop" },
+    4: { name: "Station 4 · The Critics’ Hall", sub: "Weigh the Critics", place: "Critics’ Hall" },
+    5: { name: "Station 5 · The Question Forge", sub: "Questions and Topic Sentences", place: "Question Forge" },
+    6: { name: "The Crossroads", sub: "Draft or Look Ahead", place: "Crossroads" }
+  };
+  var SCORED_LEVELS = [1, 2, 3, 4, 5];
+
+  var MAX_MAIN = CARDS.reduce(function (s, c) { return s + (c.level <= 5 ? c.max : 0); }, 0);
+
+  // ---------- State ----------
+  var state;
+  function freshState() {
+    return { idx: -1, maxIdx: 0, pts: {}, answered: {}, submitted: {}, rewindUsed: null, hintUsed: null, hintShown: {}, mcPick: {}, labPick: {}, multiPick: {}, texts: {}, timer: null };
+  }
+  state = freshState();
+
+  // Saved progress (this browser only; the game still works if storage is blocked)
+  var SAVE_KEY = "sapiens-pilgrims-path-v3";
+  function plain(s) { return JSON.parse(JSON.stringify(s, function (k, v) { return k === "timer" ? null : v; })); }
+  function save() { try { if (state.idx >= 0) localStorage.setItem(SAVE_KEY, JSON.stringify(plain(state))); } catch (e) {} }
+  function loadSaved() {
+    try { var s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); return (s && typeof s.idx === "number" && s.idx >= 0) ? s : null; }
+    catch (e) { return null; }
+  }
+  function clearSaved() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function resumeFrom(s) {
+    state = s; state.timer = null;
+    if (typeof state.maxIdx !== "number") state.maxIdx = state.idx;
+    renderCard();
+  }
+  function resetAll() {
+    clearTimer(); clearSaved();
+    state = freshState();
+    showIntro();
+  }
+
+  var stage = document.getElementById("stage");
+  var topbar = document.getElementById("topbar");
+  var road = document.getElementById("road");
+  var scorePill = document.getElementById("scorePill");
+  var powerStatus = document.getElementById("powerStatus");
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else if (k.indexOf("on") === 0) n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+
+  function totalPoints() {
+    var t = 0;
+    Object.keys(state.pts).forEach(function (k) { t += state.pts[k]; });
+    return t;
+  }
+
+  function updateHud(finished) {
+    save();
+    var t = totalPoints();
+    scorePill.textContent = "🏮 " + t + (t === 1 ? " lantern" : " lanterns");
+    powerStatus.textContent = "";
+    powerStatus.appendChild(el("span", { text: state.rewindUsed ? "🔄 Rewind used" : "🔄 Rewind ready" }));
+    powerStatus.appendChild(el("span", { text: state.hintUsed ? "🧭 Ask the Guide used" : "🧭 Ask the Guide ready" }));
+    var curLevel = finished ? 7 : (CARDS[state.idx] ? CARDS[state.idx].level : 1);
+    road.textContent = "";
+    [1, 2, 3, 4, 5, 6].forEach(function (lv) {
+      var cls = lv < curLevel ? "done" : (lv === curLevel ? "now" : "");
+      var li = el("li", { class: cls, text: (lv < curLevel ? "✓ " : "") + LEVEL_INFO[lv].place });
+      if (lv === curLevel) li.setAttribute("aria-current", "step");
+      road.appendChild(li);
+    });
+  }
+
+  // ---------- Screens ----------
+  function showIntro() {
+    clearTimer();
+    var saved = loadSaved();
+    state = freshState();
+    topbar.hidden = true; road.hidden = true;
+    stage.textContent = "";
+    var ul = el("ul");
+    [
+      "Climb the Pilgrim’s Path through five stations: the Scribe’s Table (your homework), the Climb (four questions that get harder), the Builder’s Workshop (TEAM paragraphs), the Critics’ Hall (real scholars who disagree with Harari) and the Question Forge (your own question and topic sentence). The Crossroads at the end has no points.",
+      "We’re studying Harari’s argument about religions, not deciding which religion is true. Every tradition gets talked about the way we’d want our own talked about.",
+      "Multiple-choice and sorting cards check themselves.",
+      "For the written cards, type your answer and press Submit. A master answer appears so you can compare, and then Mr. Johnson awards the lanterns.",
+      "You get two one-time power-ups: 🔄 Rewind (20 seconds to look back in your book) and 🧭 Ask the Guide (a small hint).",
+      "Using a power-up costs nothing. It just shows where the trickiest ideas are.",
+      "Use ◀ Back and Forward ▶ to move between cards you’ve already reached. Your answers and lanterns are saved on this device, even if you close the page.",
+      "↺ Reset erases all answers and lanterns so the game can be played again from the start."
+    ].forEach(function (t) { ul.appendChild(el("li", { text: t })); });
+    var card = el("section", { class: "card" }, [
+      el("div", { class: "hero" }, [
+        el("div", { class: "emoji", text: "🏮", "aria-hidden": "true" }),
+        el("h1", { text: "The Pilgrim’s Path" }),
+        el("p", { class: "meta", text: "Sapiens Chapter 12: “The Law of Religion”" })
+      ]),
+      el("p", { class: "prompt", text: "Welcome, traveler! On this path you’ll meet foragers, Roman officials, Persian priests, a wandering prince and a few sharp-tongued scholars who think Harari got things wrong. Light a lantern at every stop by showing you understand his argument, and that you can build one of your own." }),
+      el("div", { class: "rules" }, [el("strong", { text: "How the game works" }), ul]),
+      el("div", { class: "row", id: "introRow" })
+    ]);
+    stage.appendChild(card);
+    var introRow = document.getElementById("introRow");
+    if (saved) {
+      var where = saved.idx >= CARDS.length ? "the results" : "card " + CARDS[saved.idx].id;
+      introRow.appendChild(el("button", { class: "primary", text: "Continue where you left off (" + where + ") ▶", onclick: function () { resumeFrom(saved); } }));
+      introRow.appendChild(resetControl("↺ Start over"));
+    } else {
+      introRow.appendChild(el("button", { class: "primary", text: "Start up the path ▶", onclick: function () { state.idx = 0; state.maxIdx = 0; renderCard(); } }));
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function renderCard() {
+    clearTimer();
+    if (state.idx >= CARDS.length) { showFinal(); return; }
+    var c = CARDS[state.idx];
+    topbar.hidden = false; road.hidden = false;
+    updateHud();
+    stage.textContent = "";
+
+    var info = LEVEL_INFO[c.level];
+    var card = el("section", { class: "card" }, [
+      el("div", { class: "badge", text: info.name + " · " + info.sub }),
+      el("h2", { text: c.title })
+    ]);
+    if (c.critic) {
+      card.appendChild(el("div", { class: "critic" }, [
+        el("strong", { text: "🎓 " + c.critic.name }),
+        el("p", { text: c.critic.text })
+      ]));
+    }
+    card.appendChild(el("p", { class: "prompt", text: c.prompt }));
+    card.insertBefore(navRow(), card.firstChild);
+    var holder = el("div", { id: "cardBody" });
+    card.appendChild(holder);
+    stage.appendChild(card); // attach first, so saved answers can be redrawn when revisiting a card
+
+    if (c.type === "mc") buildMC(c, holder);
+    else if (c.type === "label") buildLabel(c, holder);
+    else if (c.type === "think") buildThink(c, holder);
+    else if (c.type === "choice") buildChoice(c, holder);
+    else if (c.type === "steps") buildSteps(c, holder);
+    else buildOpen(c, holder);
+
+    if (c.hint) {
+      var tools = el("div", { class: "row", id: "tools" });
+      var rb = el("button", { class: "ghost", id: "rewindBtn", text: "🔄 Rewind", onclick: function () { useRewind(c); } });
+      var hb = el("button", { class: "ghost", id: "hintBtn", text: "🧭 Ask the Guide", onclick: function () { useHint(c); } });
+      if (state.rewindUsed && state.rewindUsed !== c.id) rb.disabled = true;
+      if (state.hintUsed && state.hintUsed !== c.id) hb.disabled = true;
+      tools.appendChild(rb); tools.appendChild(hb);
+      card.appendChild(tools);
+    }
+    card.appendChild(el("div", { id: "toolOut" }));
+    if (state.hintShown[c.id]) showHintBox(c);
+    window.scrollTo(0, 0);
+  }
+
+  function indexOf(id) { for (var i = 0; i < CARDS.length; i++) if (CARDS[i].id === id) return i; return -1; }
+  function nextIndex() { var c = CARDS[state.idx]; return (c && c.endAfter) ? CARDS.length : state.idx + 1; }
+  function backIndex() { var c = CARDS[state.idx]; return (c && c.backTo) ? indexOf(c.backTo) : state.idx - 1; }
+
+  function nextBtn(label) {
+    return el("button", { class: "primary", id: "nextBtn", text: label || "Next card ▶", onclick: function () {
+      state.idx = nextIndex();
+      state.maxIdx = Math.max(state.maxIdx || 0, state.idx);
+      renderCard();
+    } });
+  }
+
+  function navRow() {
+    var back = el("button", { class: "ghost small", text: "◀ Back", "aria-label": "Go back to the previous card", onclick: function () { state.idx = backIndex(); renderCard(); } });
+    back.disabled = state.idx <= 0;
+    var fwd = el("button", { class: "ghost small", text: "Forward ▶", "aria-label": "Go forward to the next card you already reached", onclick: function () { state.idx = nextIndex(); renderCard(); } });
+    fwd.disabled = nextIndex() > (state.maxIdx || 0) || CARDS[state.idx].type === "choice";
+    return el("div", { class: "navrow" }, [
+      el("div", { class: "grp" }, [back, fwd]),
+      resetControl("↺ Reset")
+    ]);
+  }
+
+  function resetControl(label) {
+    var wrap = el("div", { class: "grp" });
+    var btn = el("button", { class: "ghost small", text: label, onclick: function () {
+      wrap.textContent = "";
+      wrap.appendChild(el("div", { class: "confirm" }, [
+        el("span", { text: "Erase all answers and lanterns?" }),
+        el("button", { class: "small danger", text: "Yes, reset", onclick: resetAll }),
+        el("button", { class: "small", text: "Cancel", onclick: function () { wrap.textContent = ""; wrap.appendChild(btn); } })
+      ]));
+    } });
+    wrap.appendChild(btn);
+    return wrap;
+  }
+
+  function refresherBox(c) {
+    var det = el("details", { class: "refresher" });
+    det.appendChild(el("summary", { text: c.refresherTitle }));
+    var ul = el("ul");
+    c.refresher.forEach(function (t) { ul.appendChild(el("li", { text: t })); });
+    det.appendChild(ul);
+    return det;
+  }
+
+  // Multiple choice
+  function buildMC(c, holder) {
+    if (c.refresher) holder.appendChild(refresherBox(c));
+    var list = el("div", { id: "opts" });
+    c.options.forEach(function (o, i) {
+      list.appendChild(el("button", { class: "opt", text: o, onclick: function () { pickMC(c, i); } }));
+    });
+    holder.appendChild(list);
+    holder.appendChild(el("div", { id: "mcOut" }));
+    if (state.answered[c.id]) restoreMC(c);
+  }
+  function pickMC(c, i) {
+    if (state.answered[c.id]) return;
+    state.answered[c.id] = true;
+    state.mcPick[c.id] = i;
+    state.pts[c.id] = (i === c.correct) ? c.max : 0;
+    updateHud();
+    restoreMC(c);
+  }
+  function restoreMC(c) {
+    var pick = state.mcPick[c.id];
+    document.querySelectorAll("#opts .opt").forEach(function (b, i) {
+      b.disabled = true; b.style.opacity = "1";
+      if (i === c.correct) b.classList.add("right");
+      else if (i === pick) b.classList.add("wrong");
+    });
+    var out = document.getElementById("mcOut");
+    out.textContent = "";
+    var ok = pick === c.correct;
+    out.appendChild(el("div", { class: "feedback " + (ok ? "good" : "bad"), text: (ok ? "✅ Correct! +1 🏮 " : "❌ Not quite. ") + c.explain }));
+    out.appendChild(el("div", { class: "row" }, [nextBtn()]));
+  }
+
+  // Discussion / drafting card (no points)
+  function buildThink(c, holder) {
+    if (c.writeBox) {
+      holder.appendChild(el("div", { class: "hintbox" }, [
+        el("strong", { text: "✍️ Write it down: " }),
+        el("span", { text: "Write your answer in the place Mr. Johnson told you to use, and bring it to Session 11." })
+      ]));
+    }
+    if (c.items) {
+      var ul = el("ul", { class: "items" });
+      c.items.forEach(function (t) { ul.appendChild(el("li", { text: t })); });
+      holder.appendChild(ul);
+    }
+    if (c.fields) {
+      var vals = state.texts[c.id] = state.texts[c.id] || [];
+      c.fields.forEach(function (f, i) {
+        var id = "think_" + c.id + "_" + i;
+        var lab = el("label", { class: "field", "for": id, text: f.label });
+        if (f.help) lab.appendChild(el("span", { class: "fieldhelp", text: f.help }));
+        holder.appendChild(lab);
+        var ta = el("textarea", { id: id, placeholder: "Type here…" });
+        ta.style.minHeight = "64px";
+        ta.value = vals[i] || "";
+        ta.addEventListener("input", function () { vals[i] = ta.value; save(); });
+        holder.appendChild(ta);
+      });
+    }
+    if (c.master || c.masterList) {
+      var box = el("div", { class: "feedback good", id: "masterBox" });
+      if (c.masterList) {
+        box.appendChild(el("strong", { text: "💡 " + (c.revealLabel ? c.revealLabel.replace(/^💡\s*Show (the |a )?/, "") : "Model answer") }));
+        var ml = el("ul");
+        c.masterList.forEach(function (t) { ml.appendChild(el("li", { text: t })); });
+        box.appendChild(ml);
+      } else {
+        box.textContent = "💡 Model answer: " + c.master;
+      }
+      box.hidden = !state.answered[c.id];
+      var rv = el("button", { class: "ghost", text: c.revealLabel || "💡 Show a model answer", onclick: function () {
+        state.answered[c.id] = true; save(); box.hidden = false; rv.hidden = true;
+      } });
+      rv.hidden = !box.hidden;
+      holder.appendChild(el("div", { class: "row" }, [rv]));
+      holder.appendChild(box);
+    }
+    var isLast = state.idx >= CARDS.length - 1 || c.endAfter;
+    holder.appendChild(el("div", { class: "row" }, [nextBtn(isLast ? "See the results ▶" : "Next ▶")]));
+  }
+
+  // Tutor chooses a path
+  function buildChoice(c, holder) {
+    c.paths.forEach(function (p) {
+      var b = el("button", { class: "opt" + (state.path === p.key ? " sel" : ""), onclick: function () {
+        state.path = p.key;
+        state.idx = indexOf(p.go);
+        state.maxIdx = Math.max(state.maxIdx || 0, state.idx);
+        renderCard();
+      } }, [el("strong", { text: p.label }), el("div", { class: "fieldhelp", text: p.desc })]);
+      holder.appendChild(b);
+    });
+  }
+
+  // Sorting / labeling
+  function buildLabel(c, holder) {
+    var picks = state.labPick[c.id] = state.labPick[c.id] || [];
+    var det = refresherBox(c);
+    det.setAttribute("open", "");
+    holder.appendChild(det);
+
+    var rows = [];
+    c.sentences.forEach(function (s, i) {
+      var row = el("div", { class: "sent" });
+      row.appendChild(el("p", { text: (i + 1) + ". " + s.text }));
+      var bw = el("div", { class: "labbtns" });
+      var btns = [];
+      c.choices.forEach(function (ch, j) {
+        var b = el("button", { text: ch, "aria-pressed": "false", onclick: function () {
+          if (state.answered[c.id]) return;
+          picks[i] = j; refresh(); save();
+        } });
+        btns.push(b); bw.appendChild(b);
+      });
+      row.appendChild(bw);
+      rows.push(btns);
+      holder.appendChild(row);
+    });
+
+    var chk = el("button", { class: "primary", text: "Check my labels", onclick: function () { checkLabels(c, rows, picks); } });
+    holder.appendChild(el("div", { class: "row", id: "checkRow" }, [chk]));
+    holder.appendChild(el("div", { id: "labOut" }));
+
+    function picked() { var n = 0; for (var k = 0; k < c.sentences.length; k++) if (picks[k] !== undefined && picks[k] !== null) n++; return n; }
+    function refresh() {
+      rows.forEach(function (btns, i) {
+        btns.forEach(function (b, j) {
+          var on = picks[i] === j;
+          b.classList.toggle("sel", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      });
+      chk.disabled = picked() < c.sentences.length;
+    }
+    refresh();
+    if (state.answered[c.id]) checkLabels(c, rows, picks);
+  }
+  function checkLabels(c, rows, picks) {
+    var score = 0;
+    rows.forEach(function (btns, i) {
+      var good = c.sentences[i].correct;
+      if (picks[i] === good) score++;
+      btns.forEach(function (b, j) {
+        b.disabled = true; b.classList.remove("sel");
+        if (j === good) b.classList.add("right");
+        else if (j === picks[i]) b.classList.add("wrong");
+      });
+    });
+    state.answered[c.id] = true;
+    state.pts[c.id] = score;
+    updateHud();
+    var cr = document.getElementById("checkRow");
+    if (cr) cr.hidden = true;
+    var out = document.getElementById("labOut");
+    out.textContent = "";
+    out.appendChild(el("div", { class: "feedback " + (score === c.max ? "good" : "bad"), text: (score === c.max ? "✅ Perfect! " : "You got " + score + " of " + c.max + ". ") + c.explain }));
+    out.appendChild(el("div", { class: "row" }, [nextBtn()]));
+  }
+
+  // Open response (single box)
+  function buildOpen(c, holder) {
+    var ta = el("textarea", { id: "answerBox", placeholder: "Type your answer here…", "aria-label": "Your answer" });
+    ta.value = state.texts[c.id] || "";
+    holder.appendChild(ta);
+    var sub = el("button", { class: "primary", id: "submitBtn", text: "Submit my answer", onclick: function () {
+      if (ta.value.trim().length < 5) return;
+      state.texts[c.id] = ta.value; state.submitted[c.id] = true; revealMaster(c);
+    } });
+    sub.disabled = ta.value.trim().length < 5;
+    ta.addEventListener("input", function () { state.texts[c.id] = ta.value; sub.disabled = ta.value.trim().length < 5; save(); });
+    holder.appendChild(el("div", { class: "row", id: "submitRow" }, [sub]));
+    holder.appendChild(el("div", { id: "afterSubmit" }));
+    if (state.submitted[c.id]) revealMaster(c);
+  }
+
+  // Open response (several labeled boxes)
+  function buildSteps(c, holder) {
+    var vals = state.texts[c.id] = state.texts[c.id] || [];
+    var tas = [];
+    c.fields.forEach(function (f, i) {
+      var id = "step_" + c.id + "_" + i;
+      var lab = el("label", { class: "field", "for": id, text: f.label });
+      if (f.help) lab.appendChild(el("span", { class: "fieldhelp", text: f.help }));
+      holder.appendChild(lab);
+      var ta = el("textarea", { id: id, placeholder: "Type here…" });
+      ta.style.minHeight = "70px";
+      ta.value = vals[i] || "";
+      ta.addEventListener("input", function () { vals[i] = ta.value; check(); save(); });
+      tas.push(ta);
+      holder.appendChild(ta);
+    });
+    var sub = el("button", { class: "primary", id: "submitBtn", text: "Submit my answers", onclick: function () {
+      if (!ready()) return;
+      state.submitted[c.id] = true; save(); revealMaster(c);
+    } });
+    holder.appendChild(el("div", { class: "row", id: "submitRow" }, [sub]));
+    holder.appendChild(el("div", { id: "afterSubmit" }));
+    function ready() { return tas.every(function (t) { return t.value.trim().length >= 2; }); }
+    function check() { sub.disabled = !ready(); }
+    check();
+    if (state.submitted[c.id]) revealMaster(c);
+  }
+
+  function revealMaster(c) {
+    document.querySelectorAll("#cardBody textarea").forEach(function (t) { t.readOnly = true; });
+    var row = document.getElementById("submitRow");
+    if (row) row.hidden = true;
+    var after = document.getElementById("afterSubmit");
+    after.textContent = "";
+    var box = el("div", { class: "master" }, [el("strong", { text: c.masterTitle || "🗝️ Master answer" })]);
+    if (c.masterList) {
+      var ul = el("ul");
+      c.masterList.forEach(function (t) { ul.appendChild(el("li", { text: t })); });
+      box.appendChild(ul);
+    } else {
+      box.appendChild(el("p", { text: c.master }));
+    }
+    box.appendChild(el("p", { class: "meta", text: "Compare it with your answer. You don’t need the same words, just the same big ideas." }));
+    after.appendChild(box);
+    if (c.saveReminder) after.appendChild(saveBox(c));
+    after.appendChild(buildScoreBox(c));
+  }
+
+  function saveBox(c) {
+    var vals = state.texts[c.id] || [];
+    var last = c.fields.length - 1;
+    var msg = el("span", { class: "meta", text: "" });
+    var btn = el("button", { class: "small", text: "📋 Copy my topic sentence", onclick: function () {
+      var txt = (vals[last] || "").trim();
+      function fallback() {
+        var ta = document.getElementById("step_" + c.id + "_" + last);
+        if (ta) { ta.focus(); ta.select(); }
+        msg.textContent = "Selected. Press Ctrl+C (or ⌘+C) to copy.";
+      }
+      try {
+        navigator.clipboard.writeText(txt).then(function () { msg.textContent = "Copied!"; }, fallback);
+      } catch (e) { fallback(); }
+    } });
+    return el("div", { class: "hintbox" }, [
+      el("strong", { text: "📋 Save your sentence: " }),
+      el("span", { text: "Mr. Johnson may ask you to copy your topic sentence and paste it somewhere safe, like your Google Doc, so you can build on it next time." }),
+      el("div", { class: "row" }, [btn, msg])
+    ]);
+  }
+
+  function buildScoreBox(c) {
+    var box = el("div", { class: "scorebox" });
+    box.appendChild(el("p", { text: "Mr. Johnson awards lanterns (0 to " + c.max + "):" }));
+    var btns = el("div", { class: "scorebtns" });
+    var current = Object.prototype.hasOwnProperty.call(state.pts, c.id) ? state.pts[c.id] : null;
+    for (var p = 0; p <= c.max; p++) {
+      (function (p) {
+        var b = el("button", { text: String(p), "aria-label": p + " lanterns", onclick: function () { setScore(c, p); } });
+        if (current === p) b.classList.add("sel");
+        btns.appendChild(b);
+      })(p);
+    }
+    box.appendChild(btns);
+    var lab = el("div", { class: "scorelabels" });
+    lab.appendChild(el("span", { text: c.labels[0] }));
+    lab.appendChild(el("span", { text: c.labels[c.labels.length - 1] }));
+    box.appendChild(lab);
+    var n = nextBtn("Next ▶");
+    n.disabled = (current === null);
+    box.appendChild(el("div", { class: "row" }, [n]));
+    return box;
+  }
+
+  function setScore(c, p) {
+    state.pts[c.id] = p;
+    updateHud();
+    document.querySelectorAll(".scorebtns button").forEach(function (b, i) { b.classList.toggle("sel", i === p); });
+    var n = document.getElementById("nextBtn");
+    if (n) n.disabled = false;
+  }
+
+  // Power-ups
+  function useHint(c) {
+    if (state.hintUsed && state.hintUsed !== c.id) return;
+    state.hintUsed = c.id;
+    state.hintShown[c.id] = true;
+    showHintBox(c);
+    updateHud();
+  }
+  function showHintBox(c) {
+    var out = document.getElementById("toolOut");
+    if (!out || document.getElementById("hintBox")) return;
+    out.appendChild(el("div", { class: "hintbox", id: "hintBox" }, [
+      el("strong", { text: "🧭 The Guide whispers: " }),
+      el("span", { text: c.hint })
+    ]));
+    var hb = document.getElementById("hintBtn");
+    if (hb) hb.disabled = true;
+  }
+
+  function clearTimer() { if (state && state.timer) { clearInterval(state.timer); state.timer = null; } }
+
+  function useRewind(c) {
+    if (state.rewindUsed && state.rewindUsed !== c.id) return;
+    state.rewindUsed = c.id;
+    updateHud();
+    var rb = document.getElementById("rewindBtn");
+    if (rb) rb.disabled = true;
+    var out = document.getElementById("toolOut");
+    var old = document.getElementById("rewindBox");
+    if (old) old.remove();
+    var t = el("div", { class: "timer", text: "20" });
+    out.insertBefore(el("div", { class: "hintbox", id: "rewindBox" }, [
+      el("strong", { text: "🔄 Rewind! Flip back through your book and look for the answer." }), t
+    ]), out.firstChild);
+    var left = 20;
+    clearTimer();
+    state.timer = setInterval(function () {
+      left -= 1;
+      t.textContent = left > 0 ? String(left) : "Time’s up!";
+      if (left <= 0) clearTimer();
+    }, 1000);
+  }
+
+  // ---------- Final ----------
+  function showFinal() {
+    clearTimer();
+    topbar.hidden = false; road.hidden = false;
+    updateHud(true);
+    stage.textContent = "";
+
+    var mainTotal = 0;
+    CARDS.forEach(function (c) { if (c.level <= 5 && state.pts[c.id]) mainTotal += state.pts[c.id]; });
+    var pct = MAX_MAIN ? mainTotal / MAX_MAIN : 0;
+    var rank, msg;
+    if (pct >= 0.9) { rank = "🏮 Keeper of the Lanterns"; msg = "Every lantern lit. You know the chapter, you can weigh Harari against his critics, and you can build an argument of your own."; }
+    else if (pct >= 0.7) { rank = "🧭 Path Guide"; msg = "Strong climb. You’re following Harari’s argument closely and choosing your TEAM parts with care."; }
+    else if (pct >= 0.5) { rank = "🥾 Seasoned Pilgrim"; msg = "You’ve reached the main stations. A few more lanterns to light, and the path is yours."; }
+    else { rank = "🎒 New Traveler"; msg = "The climb has begun! There’s more of the path to cover, and we’ll cover it together."; }
+
+    var tbody = el("tbody");
+    SCORED_LEVELS.forEach(function (lv) {
+      var got = 0, max = 0;
+      CARDS.forEach(function (c) { if (c.level === lv) { max += c.max; got += (state.pts[c.id] || 0); } });
+      tbody.appendChild(el("tr", null, [el("td", { text: LEVEL_INFO[lv].name + " · " + LEVEL_INFO[lv].sub }), el("td", { text: got + " / " + max })]));
+    });
+    var table = el("table", null, [
+      el("thead", null, [el("tr", null, [el("th", { text: "Station" }), el("th", { text: "Lanterns" })])]),
+      tbody
+    ]);
+    var used = [
+      state.rewindUsed ? "🔄 Rewind used on card " + state.rewindUsed : "🔄 Rewind not used",
+      state.hintUsed ? "🧭 Ask the Guide used on card " + state.hintUsed : "🧭 Ask the Guide not used"
+    ];
+
+    var row = el("div", { class: "row" }, [
+      el("button", { class: "ghost", text: "◀ Back to the last card", onclick: function () { state.idx = state.path === "B" ? indexOf("6A") : CARDS.length - 1; renderCard(); } }),
+      resetControl("↺ Reset and play again")
+    ]);
+    stage.appendChild(el("section", { class: "card" }, [
+      el("div", { class: "badge", text: "The path is complete" }),
+      el("h2", { text: "Final Results" }),
+      el("div", { class: "final-score", text: mainTotal + " / " + MAX_MAIN + " 🏮" }),
+      el("div", { class: "rank", text: rank }),
+      el("p", { class: "prompt", text: msg }),
+      el("div", { class: "scroll" }, [table]),
+      el("p", { class: "meta", text: used.join(" · ") }),
+      el("div", { class: "hintbox" }, [el("strong", { text: "✍️ Up next: " }), el("span", { text: "Keep the topic sentence you built in the Question Forge. In Session 11 it becomes the start of a full TEAM paragraph, with one critic’s view as your counterpoint." })]),
+      row
+    ]));
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Boot (keeps progress if the page updates mid-game) ----------
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) {
+    hot.snapshot(function () { return { state: plain(state) }; });
+  }
+  function start(data) {
+    if (data && data.state && typeof data.state.idx === "number" && data.state.idx >= 0) { resumeFrom(data.state); return; }
+    showIntro();
+  }
+  if (hot && hot.ready) hot.ready(start);
+  else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>

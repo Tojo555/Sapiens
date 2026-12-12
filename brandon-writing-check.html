@@ -1,0 +1,415 @@
+<title>Brandon's Writing Check</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, an 8th-grade check in the same family as the class TEAM Writing Check
+   IDEA a printed answer booklet: one question per page, TEAM colours as section tabs
+   PICTURE the question card itself, large and centred; results as a skill ladder
+   COLOUR parchment ground, dark ink, TEAM ochre / teal / brick / plum
+   TYPE Fraunces display + Lora text
+   LAYOUT title band with reviewer note top right, progress rail, one card; phone stacks */
+:root{color-scheme:light dark;
+--bg:light-dark(#EDE6D6,#1d1915);--card:light-dark(#FBF8F0,#29231d);--line:light-dark(#d8ccb2,#463c31);
+--ink:light-dark(#2B2420,#efe6d6);--soft:light-dark(#6b6052,#b8aa95);
+--t:light-dark(#9a6b1c,#e0b464);--e:light-dark(#3F6E74,#86c0c6);--a:light-dark(#A23E27,#ec8a72);--m:light-dark(#5c4a8a,#b3a2e6);
+--tint:light-dark(#F6E9CB,#3a3024);--ok:light-dark(#2f6b3d,#8fd19e);--no:light-dark(#A23E27,#ec8a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 'Atkinson Hyperlegible Next','Atkinson Hyperlegible',Verdana,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+header .wrap{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font:700 clamp(32px,5vw,46px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--soft);margin:6px 0 0;font-size:16px}
+.review{font-size:13px;color:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);max-width:230px;line-height:1.35}
+.rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:22px}
+.rail div{font-size:13px;color:var(--soft)}
+.rail i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:5px;overflow:hidden}
+.rail i b{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,40px);box-shadow:0 1px 0 var(--line)}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--k,var(--soft))}
+.tag::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--k,var(--soft))}
+h2{font:600 clamp(22px,3.2vw,28px)/1.2 Fraunces,Georgia,serif;letter-spacing:-.01em;margin:10px 0 14px}
+.ctx{background:var(--tint);border-left:4px solid var(--k,var(--line));border-radius:6px;padding:12px 16px;margin:0 0 18px;font-size:16px}
+.ctx p{margin:0 0 6px}.ctx p:last-child{margin:0}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:48px}
+.opt:hover{border-color:var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--k,var(--ink));background:var(--tint);box-shadow:inset 4px 0 0 var(--k,var(--ink))}
+.opt .L{font:700 15px/1.6 Fraunces,serif;flex:none;width:22px;color:var(--soft)}
+.opt:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--e);outline-offset:2px}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+input,textarea{width:100%;font:17px/1.5 'Atkinson Hyperlegible Next','Atkinson Hyperlegible',Verdana,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:150px;resize:vertical}
+.teamgrid{display:grid;gap:10px}
+.trow{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:12px}
+.trow b{font:700 34px/1 Fraunces,serif;text-align:center;color:var(--k)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn{font:700 16px 'Atkinson Hyperlegible Next',Verdana,sans-serif;border-radius:10px;padding:12px 22px;min-height:46px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--card)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:14px;color:var(--soft);margin:0}
+.ladder{display:grid;gap:10px;margin:8px 0 6px}
+.sk{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 92px;gap:12px;align-items:center}
+.sk span{font-size:15px}
+.meter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.meter i{height:14px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--k)}
+.sk em{font-style:normal;font-weight:600;font-size:15px;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:18px 0 26px}
+.stats div{border-top:2px solid var(--ink);padding-top:6px}
+.stats strong{display:block;font:700 clamp(28px,4vw,38px)/1.1 Fraunces,serif}
+.stats small{color:var(--soft);font-size:14px}
+h3{font:600 20px/1.25 Fraunces,serif;margin:30px 0 10px}
+.ans{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.ans p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ans .q{font-weight:600;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:13px;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--soft)}
+.chip.hit{border-color:var(--ok);color:var(--ok)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft)}
+.y{color:var(--ok);font-weight:700}.n{color:var(--no);font-weight:700}
+#copied{color:var(--ok);font-size:14px}
+@media(max-width:600px){.sk{grid-template-columns:minmax(0,1fr) 84px}.sk .meter{grid-column:1/-1;grid-row:2}.review{max-width:none}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.rail i b{transition:none}}
+.ov table{font-size:14px}.ov th,.ov td{white-space:nowrap}
+.bd{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;font-weight:600}
+.b0{background:color-mix(in srgb,var(--a) 22%,transparent)}.b1{background:color-mix(in srgb,var(--t) 26%,transparent)}.b2{background:color-mix(in srgb,var(--e) 22%,transparent)}.b3{background:color-mix(in srgb,var(--ok) 30%,transparent)}
+tfoot td{font-weight:600;color:var(--soft)}
+.lnk{font:700 15px 'Atkinson Hyperlegible Next',Verdana,sans-serif;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.nw{white-space:nowrap}
+.code{font:13px/1.4 ui-monospace,Menlo,monospace;min-height:90px;overflow-wrap:anywhere}
+.empty{border:1.5px dashed var(--line);border-radius:10px;padding:18px;margin-top:18px}.empty p{margin:0 0 4px}
+.warn{background:var(--tint);border-radius:8px;padding:10px 14px;font-size:15px}
+.opt.idk{border-style:dashed;color:var(--soft)}
+body.wide .wrap{max-width:1120px}
+.rq{margin-top:22px}
+.rv{display:grid;gap:10px;list-style:none;padding:0;margin:0}
+.rv li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 18px;align-items:stretch}
+.ro{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.ro .L{font:700 15px/1.6 Fraunces,serif;flex:none;width:22px;color:var(--soft)}
+.ro.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.ro.bad{border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,transparent)}
+.ro.pk{box-shadow:inset 4px 0 0 var(--ink)}
+.badge{display:inline-block;font:700 12px 'Atkinson Hyperlegible Next',Verdana,sans-serif;border-radius:999px;padding:1px 8px;margin:0 0 4px;border:1px solid currentColor}
+.badge.y{color:var(--ok)}.badge.n{color:var(--a)}.badge.me{color:var(--ink)}
+.why{font-size:15px;line-height:1.5;color:var(--ink);border-left:3px solid var(--line);padding:10px 0 10px 14px}
+.why.ok{border-left-color:var(--ok)}.why.bad{border-left-color:var(--a)}
+.verdict{font-weight:700}.verdict.y{color:var(--ok)}.verdict.n{color:var(--a)}.verdict.q{color:var(--t)}
+.model{background:var(--tint);border-radius:8px;padding:12px 16px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:18px 0 22px}
+.stats div{border-top:2px solid var(--ink);padding-top:6px}
+.stats strong{display:block;font:700 clamp(26px,4vw,36px)/1.1 Fraunces,serif}
+.stats small{color:var(--soft);font-size:14px}
+.notice{background:var(--tint);border-radius:10px;padding:12px 16px;margin:0 0 18px}
+@media(max-width:760px){.rv li{grid-template-columns:minmax(0,1fr);gap:4px}.why{padding:2px 0 8px 14px}}
+.btn.ghost{background:transparent}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.timer{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.tbar{width:110px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--k,var(--e));transition:width .5s linear}
+.timer.over{color:var(--t);font-size:15px}.timer.over .tbar{display:none}
+@media(prefers-reduced-motion:reduce){.tbar i{transition:none}}
+.done-bar{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+#copied{color:var(--ok);font-size:15px}
+</style>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Brandon’s Writing Check</h1>
+    <p class="sub">TEAM paragraphs, evidence, signal phrases, quotations and the five-paragraph essay, with examples from <i>Sapiens</i>.</p>
+  </div>
+  <div class="review">Prepared with AI support, reviewed by Mr. Johnson</div>
+</div>
+<div class="wrap rail" aria-hidden="true">
+  <div><i><b id="p0"></b></i>Warm-up</div>
+  <div><i><b id="p1"></b></i>Multiple choice</div>
+  <div><i><b id="p2"></b></i>Results</div>
+</div></header>
+<main class="band" style="padding-top:0"><div class="wrap"><section class="card" id="stage" aria-live="polite">
+<span class="tag">Before you begin</span><h2>Loading…</h2></section></div></main>
+<script>
+{
+// Brandon's Writing Check: question bank (Sapiens, 8th-grade level)
+// Each choice is [text, why]. The FIRST choice is always the correct one; the page shuffles them.
+const SK=[['T','Topic sentences'],['E','Choosing evidence'],['S','Signal phrases'],['U','Setting up quotations'],['A','Analysis'],['M','Merging'],['F','Five-paragraph essay']];
+const IDK='I don’t know';
+const WARM=[
+ {id:'T',idk:true,q:'In a TEAM paragraph, what does the T stand for?',o:[
+  ['Topic sentence','Right. T is the Topic sentence: the main point of the paragraph.'],
+  ['Thesis statement','The thesis is the main point of the whole essay. Each paragraph has its own topic sentence.'],
+  ['Transition','Transitions connect ideas, but they aren’t the T in TEAM.'],
+  ['Theme','A theme is a big idea in a story, not a part of a paragraph.'],
+  ['Title','A title names the whole essay, not a part of a paragraph.']]},
+ {id:'E',idk:true,q:'In a TEAM paragraph, what does the E stand for?',o:[
+  ['Evidence','Right. E is Evidence: facts or quotations from the source that back up your topic sentence.'],
+  ['Example','Examples can be evidence, but the E stands for Evidence, which also includes quotations and facts.'],
+  ['Explanation','Explaining the evidence is the A (Analysis).'],
+  ['Elaboration','Elaborating is part of analysis, not the E.'],
+  ['Expression','Not part of TEAM.']]},
+ {id:'A',idk:true,q:'In a TEAM paragraph, what does the A stand for?',o:[
+  ['Analysis','Right. A is Analysis: explaining how or why your evidence proves your topic sentence.'],
+  ['Argument','Your argument is your claim. Analysis is how you prove it with the evidence.'],
+  ['Assertion','An assertion is a claim, which is the topic sentence’s job.'],
+  ['Application','Not part of TEAM.'],
+  ['Annotation','Annotating is something you do while reading, not part of a paragraph.']]},
+ {id:'M',idk:true,q:'In a TEAM paragraph, what does the M stand for?',o:[
+  ['Merging','Right. M is Merging: wrapping up the paragraph’s point and connecting it to your bigger argument or the next paragraph.'],
+  ['Mechanics','Some versions of TEAM use Mechanics, but for us M stands for Merging.'],
+  ['Main idea','The main idea belongs in the topic sentence (T).'],
+  ['Meaning','Not part of TEAM.'],
+  ['Message','Not part of TEAM.']]},
+ {id:'ML',idk:false,q:'What is MLA?',o:[
+  ['A set of rules for formatting papers and citing sources, often used in English classes','Right. MLA (Modern Language Association) style tells you how to set up your paper and how to give credit to your sources.'],
+  ['A set of rules for formatting papers and citing sources, mostly used in science classes','Close, but science classes usually use a different style (APA). MLA is common in English and the humanities.'],
+  ['A type of essay that has five paragraphs and puts the thesis at the end of the introduction','That describes the five-paragraph essay, not MLA. MLA is about formatting and citing sources.'],
+  ['A website that checks your writing for spelling, grammar, and punctuation mistakes','MLA is not a website or a checker. It is a set of rules for formatting and citing.']]},
+ {id:'TH',idk:false,q:'What is a thesis statement, and where does it usually go in a five-paragraph essay?',o:[
+  ['The main argument of the whole essay, usually at the end of the introduction','Right. The thesis is your essay\u2019s main claim, and it usually ends the introduction, right before the body paragraphs.'],
+  ['The main argument of the whole essay, usually at the start of the introduction','The thesis is the main argument, but the introduction usually opens with a hook or background and builds up to the thesis at the end.'],
+  ['The main argument of the whole essay, usually at the start of the conclusion','The conclusion restates the thesis in new words, but the thesis itself first appears in the introduction.'],
+  ['The main point of one body paragraph, usually as that paragraph\u2019s first sentence','That describes a topic sentence. The thesis is the main point of the whole essay.'],
+  ['A sentence that names the essay\u2019s topic, usually the first sentence of the introduction','Naming the topic isn\u2019t enough. A thesis makes a claim someone could disagree with.'],
+  ['A question that grabs the reader\u2019s attention, usually at the start of the introduction','That describes a hook. A thesis is a statement that answers a question, not a question.']]}
+];
+const ITEMS={
+T:{1:{q:'Which sentence would work best as the topic sentence of a body paragraph?',o:[
+  ['Harari argues that believing in shared stories is what allowed humans to take over the world.','Right. It makes a claim that someone could argue about, and the paragraph can prove it with evidence.'],
+  ['*Sapiens* is a book about the history of humans that was written by Yuval Noah Harari.','This is a fact about the book. Nobody would argue with it, so there is nothing to prove.'],
+  ['Harari says that about 70,000 years ago, humans began to think and talk in new ways.','This reports a detail from the book but doesn’t make a claim about what it means.'],
+  ['In this paragraph, I am going to talk about how humans believe in shared stories.','This announces the topic instead of stating the point. Skip "In this paragraph I will" and make the claim.']]},
+ 2:{q:'Which is the strongest topic sentence for one body paragraph about farming in *Sapiens*?',o:[
+  ['Harari calls farming a trap because it gave people more food but made their lives harder.','Right. It makes a clear claim and gives a reason the paragraph can prove.'],
+  ['Harari proves that farming was the worst thing ever and ruined every part of human life.','This goes too far. "The worst thing ever" and "every part" are too big to prove in one paragraph.'],
+  ['Harari explains that people started farming wheat in the Middle East thousands of years ago.','This summarizes what the book says but doesn’t make a claim about it.'],
+  ['Harari has a lot of interesting ideas about farming that make readers think in new ways.','"Interesting" and "a lot" are vague. A topic sentence should say exactly what the point is.']]},
+ 3:{q:'Here is an essay’s thesis. Body paragraph 2 is about how stories can trap people. Which topic sentence fits that paragraph best?',ctx:['Thesis: Harari argues that shared stories helped humans succeed, but those same stories can also trap people.'],o:[
+  ['Harari also shows that stories can trap people, since rules that exist only in our minds still control our lives.','Right. It matches paragraph 2’s job (stories can trap people) and connects back to the thesis.'],
+  ['Harari shows that shared stories helped humans work together in huge groups, like cities and countries.','This is about how stories helped humans. That belongs in paragraph 1, not paragraph 2.'],
+  ['Harari says shared stories are always good because they let strangers work together on big projects.','This disagrees with the thesis, which says stories can also trap people.'],
+  ['Harari first wrote *Sapiens* in Hebrew, and later it was translated into many other languages.','This is a fact about the book. It doesn’t argue anything about stories trapping people.']]}},
+E:{1:{q:'Which piece of evidence best supports this topic sentence?',ctx:['Topic sentence: Harari believes farming made life worse for most people.'],o:[
+  ['Harari writes, "The Agricultural Revolution was history’s biggest fraud."','Right. Calling farming a "fraud" shows Harari thinks it tricked people and made life worse.'],
+  ['Harari explains that wheat first grew wild in the Middle East.','A real detail, but it’s about where wheat came from, not whether farming made life worse.'],
+  ['Many people today enjoy eating bread, pasta, and other foods made from wheat.','This is a general fact, not evidence from Harari, and it doesn’t prove the claim.'],
+  ['*Sapiens* was published in English in 2014 and became a bestseller.','A fact about the book, but it says nothing about farming.']]},
+ 2:{q:'Which piece of evidence best supports this topic sentence?',ctx:['Topic sentence: Harari argues that wheat ended up controlling humans more than humans controlled wheat.'],o:[
+  ['Harari writes, "We did not domesticate wheat. It domesticated us."','Right. This is Harari saying, almost word for word, that wheat was the one in control.'],
+  ['Harari explains that early farmers settled in villages near their fields.','Close, but it only says where farmers lived. It doesn’t show that wheat was in control.'],
+  ['Harari says that hunter-gatherers ate many different kinds of plants and animals.','This is about hunter-gatherers’ food, which supports a different point.'],
+  ['Today, wheat is grown on farms in almost every part of the world.','A general fact, not from Harari, and it doesn’t show wheat controlling people.']]},
+ 3:{q:'Which piece of evidence most directly proves this topic sentence?',ctx:['Topic sentence: Harari argues that large groups of strangers can work together only because they believe the same stories.'],o:[
+  ['Harari writes that large-scale cooperation is "rooted in common myths that exist only in people’s collective imagination."','Right. Harari directly says large groups cooperate because of shared myths, which is exactly the claim.'],
+  ['Harari explains that gossip helped small bands of about 150 people stay together and learn whom to trust.','Close, but this is about small groups who know each other, not large groups of strangers.'],
+  ['Harari explains that chimpanzees usually live in small groups and do not cooperate with strange chimps.','Related, but it’s about chimps. It doesn’t show what lets humans cooperate.'],
+  ['Harari points out that humans began telling stories about things that do not exist around 70,000 years ago.','This says when stories began, not that stories are what let strangers work together.']]}},
+S:{1:{q:'Which is the best signal phrase to introduce a quotation from *Sapiens*?',o:[
+  ['Harari argues that','Right. It names the author and uses a strong, specific verb (argues).'],
+  ['Harari talks about how','It names the author, but "talks about" is vague. It doesn’t tell the reader what Harari is doing.'],
+  ['According to the book,','Close, but it names the book instead of the author. Readers should know who is making the claim.'],
+  ['The author says that','"The author" is less clear than his name, and "says" is a weak verb.']]},
+ 2:{q:'Which signal phrase is the strongest?',o:[
+  ['To show that farming made life harder, Harari claims that','Right. It names Harari, uses a strong verb (claims), and tells the reader why this evidence is here.'],
+  ['To show that farming made life harder, the book claims that','Almost. It gives the reason and a strong verb, but it names the book instead of the author.'],
+  ['To show that farming made life harder, Harari talks about how','Almost. It names Harari and gives the reason, but "talks about" is a weak verb.'],
+  ['In chapter five of *Sapiens*, historian Yuval Noah Harari claims that','A good signal phrase, but not the strongest: it never says why this evidence is here.']]},
+ 3:{q:'Which signal phrase best introduces the next piece of evidence?',ctx:['Paragraph so far: Harari argues that shared stories help humans cooperate. First, he explains that strangers can trust each other if they believe in the same gods.','Next evidence: a second example (money) that supports the same point.'],o:[
+  ['Building on this idea, Harari adds that','Right. "Building on" tells the reader that more support for the same point is coming.'],
+  ['On the other hand, Harari warns that','"On the other hand" signals the opposite idea, but this evidence supports the same point.'],
+  ['To begin his argument, Harari explains that','"To begin" signals the first point, but this is the second piece of evidence.'],
+  ['As a result of this, Harari concludes that','"As a result" signals cause and effect, but this is just a second example.']]}},
+U:{1:{q:'Which example sets up its quotation instead of just dropping it in?',o:[
+  ['Harari surprises readers by saying farming was not progress: "The Agricultural Revolution was history’s biggest fraud."','Right. It tells the reader who is speaking and what he means before the quote begins.'],
+  ['Farming was bad, which is a surprising idea. "The Agricultural Revolution was history’s biggest fraud."','The quote is dropped in with no author, so the reader doesn’t know who said it.'],
+  ['"The Agricultural Revolution was history’s biggest fraud." This quote comes from chapter five.','The quote comes first and the setup comes after. Set up a quote before it appears.'],
+  ['There is a really important quote that says, "The Agricultural Revolution was history’s biggest fraud."','"A really important quote" doesn’t say who wrote it or why it matters.']]},
+ 2:{q:'Which setup gives the reader the most useful context for this quotation?',ctx:['Quotation: "We did not domesticate wheat. It domesticated us."'],o:[
+  ['Harari flips the usual story of farming around, arguing that wheat made humans work for it: "We did not domesticate wheat..."','Right. It explains what Harari is doing with this line, so the reader understands it.'],
+  ['Harari, a historian who teaches at a university in Jerusalem, writes the following: "We did not domesticate wheat..."','This is background about Harari, not about what the quote means.'],
+  ['This next quote is very important for understanding the whole book and what it is about: "We did not domesticate wheat..."','It says the quote is important but never says why.'],
+  ['The author, who wrote this book about the history of humans, says the following: "We did not domesticate wheat..."','This is too general. It could introduce any quote from the book.']]},
+ 3:{q:'Harari writes, "Money is the most universal and most efficient system of mutual trust ever devised." Which sentence uses part of that quote correctly?',o:[
+  ['Harari calls money "the most universal and most efficient system of mutual trust ever devised."','Right. The quoted words fit smoothly into your own sentence, and the quotation marks show they are Harari’s.'],
+  ['Harari calls money the most universal and most efficient system of mutual trust ever devised.','These are Harari’s exact words with no quotation marks. That is plagiarism, even with his name in the sentence.'],
+  ['Harari calls money "Money is the most universal and most efficient system of mutual trust ever devised."','"Calls money Money is" doesn’t make sense. Only quote the words that fit your sentence.'],
+  ['Harari calls money, "Money is the most universal and most efficient system of mutual trust ever."','The comma and the extra "Money is" break the sentence, and the last word of the quote was changed.']]}},
+A:{1:{q:'The evidence is Harari’s point that early farmers worked longer hours than hunter-gatherers. Which sentence is analysis instead of summary?',o:[
+  ['This matters because it shows farming did not make life easier; it made people work harder just to survive.','Right. It explains why the evidence matters, which is what analysis does.'],
+  ['Early farmers spent their days clearing fields, planting seeds, and carrying water to their crops.','This describes what farmers did. That’s summary.'],
+  ['Harari says that early farmers worked more hours each day than hunter-gatherers did.','This repeats the evidence in different words. That’s still summary.'],
+  ['This part of the book is about farmers and how many hours they had to work each day.','It says what the part is about without explaining why it matters.']]},
+ 2:{q:'Which sentence best explains how the evidence proves the topic sentence?',ctx:['Topic sentence: Harari argues that wheat ended up controlling humans.','Evidence: "We did not domesticate wheat. It domesticated us."'],o:[
+  ['Harari flips who is in charge: saying wheat "domesticated us" means humans changed their whole lives to serve a plant.','Right. It zooms in on the key words and explains how they prove the topic sentence.'],
+  ['This quote shows that humans did not domesticate wheat and that wheat domesticated humans instead.','This just repeats the quote. Analysis has to explain it, not restate it.'],
+  ['Harari uses two short sentences that both use the word "domesticate," which makes the quote catchy.','It points out how the quote is written but doesn’t connect it to the claim.'],
+  ['This proves that Harari thinks wheat is bad for you and that people should stop eating bread.','This misreads Harari. He is talking about how farming changed human life, not about healthy eating.']]},
+ 3:{q:'Which sentence is the strongest analysis of this evidence?',ctx:['Topic sentence: Harari argues that companies exist only because people believe in them.','Evidence: Harari writes, "Peugeot is a figment of our collective imagination."'],o:[
+  ['The word "figment" is key: Peugeot is not its factories or workers but an idea that lasts only while people believe in it.','Right. It explains what "figment" reveals and ties it directly to the claim.'],
+  ['Harari uses the interesting word "figment," which makes his writing more creative and fun to read.','It notices a word choice but never explains how it proves the claim.'],
+  ['This shows Peugeot is a fake company that does not really make cars, which Harari wants to warn us about.','This misreads Harari. Peugeot really makes cars; his point is that the company itself is a shared idea.'],
+  ['Harari says Peugeot is a figment of our imagination, which shows that he thinks Peugeot is imaginary.','This repeats the evidence instead of explaining it.']]}},
+M:{1:{q:'What is the job of the M (merging) sentence in a TEAM paragraph?',o:[
+  ['To wrap up the paragraph’s point and connect it to the bigger argument or the next idea','Right. Merging closes the paragraph and shows how it fits into the whole essay.'],
+  ['To add one more piece of evidence so the paragraph ends on a strong note','New evidence belongs in the E part. The merging sentence wraps up what you already proved.'],
+  ['To repeat the topic sentence word for word so the reader remembers the point','Merging should restate the point in new words and connect it to something bigger, not copy the topic sentence.'],
+  ['To ask a new question for the next paragraph, without wrapping anything up','It can point toward the next idea, but it has to wrap up this paragraph’s point first.']]},
+ 2:{q:'This paragraph argued that Harari thinks farming made most people’s lives harder. Which is the best merging sentence?',o:[
+  ['So for Harari, farming was not a step forward for most people, which sets up his bigger point that progress can be a trap.','Right. It wraps up the paragraph in new words and connects it to Harari’s bigger argument.'],
+  ['In conclusion, this paragraph showed many different things that Harari thinks about farming, wheat, and farmers.','It says the paragraph "showed many things" without saying what. And "In conclusion" belongs at the end of the essay.'],
+  ['Harari also argues that money is a story that helps strangers trust each other, which is another big idea.','This jumps to a new topic without wrapping up the farming point.'],
+  ['Early farmers had to plant, water, and harvest wheat every single year, which took a lot of time and work.','This is more summary about farming, not a wrap-up that connects to the bigger argument.']]},
+ 3:{q:'This paragraph was about how shared stories helped humans cooperate. The next paragraph is about how stories can trap people. Which merging sentence works best?',o:[
+  ['Shared stories let strangers work together, but Harari also shows that these same stories can trap us.','Right. It wraps up this paragraph’s point and leads straight into the next one.'],
+  ['Shared stories let strangers work together, and this shows why stories are so important to Harari.','It wraps up the point, but "so important" is vague and it doesn’t lead into the next paragraph.'],
+  ['Harari, however, argues that stories can trap people, like rules that exist only in our minds.','This starts the next paragraph’s idea instead of wrapping up this one.'],
+  ['In conclusion, Harari believes that shared stories are one of the biggest ideas in all of human history.','"In conclusion" belongs at the end of the essay, and this is too broad to wrap up one paragraph.']]}},
+F:{1:{q:'How many body paragraphs does a five-paragraph essay have?',o:[
+  ['Three','Right. One introduction, three body paragraphs, and one conclusion make five.'],
+  ['Five','Five is the total number of paragraphs, including the introduction and conclusion.'],
+  ['Four','The introduction and conclusion aren\u2019t body paragraphs, so that leaves three.'],
+  ['Two','Two body paragraphs plus an introduction and conclusion would only make four paragraphs.']]},
+ 2:{q:'Which is the strongest thesis statement for an essay about *Sapiens*?',o:[
+  ['Harari shows that farming gave humans more food but made most people\u2019s lives harder, so progress is not always better.','Right. It makes a clear claim someone could disagree with, and the essay can prove it.'],
+  ['Harari\u2019s book *Sapiens* covers many big ideas about humans, like stories, farming, money, and science.','This lists topics but doesn\u2019t make a claim anyone could argue with.'],
+  ['In this essay, I will explain what Harari says about stories, farming, and money in his book *Sapiens*.','This announces the topic instead of taking a position.'],
+  ['Did farming really make human life better? Harari has a very interesting answer to this big question.','A thesis is a statement, not a question, and this never gives the answer.']]},
+ 3:{q:'A thesis lists three reasons in the order A, B, C. The body paragraphs discuss B, then A, then C, and the conclusion adds a brand-new reason D. Which change helps most?',o:[
+  ['Put the body paragraphs in the same order as the thesis, and cut reason D or add it to the thesis with its own paragraph','Right. The body should follow the order the thesis promises, and a conclusion shouldn\u2019t add new reasons.'],
+  ['Change the thesis so it lists B, A, C, and keep reason D in the conclusion as a final thought for the reader','This fixes the order, but reason D is still a brand-new idea in the conclusion.'],
+  ['Keep the same order but add better transitions, and add a quotation about reason D to the conclusion','Transitions don\u2019t fix the order, and adding more about D in the conclusion makes that problem worse.'],
+  ['Move the thesis to the conclusion so the reader can see all four reasons together at the very end','The thesis belongs in the introduction so the reader knows your argument from the start.']]}}
+};
+const EXTRA='F'; // this skill gets all three levels
+const NS=SK.length,NQ=NS*2+1,TEACHER='Mr. Johnson',STUDENT='Brandon';
+const BANDS=['Beginning','Developing','Solid','Strong'];
+const WK={T:'var(--t)',E:'var(--e)',A:'var(--a)',M:'var(--m)',ML:'var(--soft)',TH:'var(--ink)'};
+const SKC={T:'var(--t)',E:'var(--e)',S:'var(--e)',U:'var(--e)',A:'var(--a)',M:'var(--m)',F:'var(--ink)'};
+const LIMIT=60;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const curl=s=>String(s==null?'':s).replace(/"([^"]*)"/g,'“$1”');
+const fmt=s=>esc(curl(s)).replace(/\*([^*]+)\*/g,'<i>$1</i>');
+const plain=s=>curl(s).replace(/\*/g,'');
+const $=id=>document.getElementById(id);
+const st=$('stage');
+const shuffle=n=>{const p=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p};
+const fresh=()=>({phase:'start',wi:0,warm:[],log:[],cur:null,sel:null,started:'',finished:''});
+const KEY='brandon-writing-check-v4';
+let S=null;
+try{S=window.claude?.hot?.data&&window.claude.hot.data.phase?window.claude.hot.data:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!S.phase)S=fresh();
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const skillAt=i=>i<NS*2?SK[i%NS][0]:EXTRA;
+const levelAt=i=>{if(i<NS)return 2;if(i>=NS*2){const asked=S.log.filter(x=>x.s===EXTRA).map(x=>x.l);return [1,3].find(l=>!asked.includes(l))||3}const r=S.log[i-NS];return r&&r.ok?3:1};
+const bandOf=s=>{const r=S.log.filter(x=>x.s===s);const l2=r.find(x=>x.l===2),l=r.find(x=>x.l!==2);if(!l2||!l)return null;return l2.ok?(l.ok?3:2):(l.ok?1:0)};
+const top=()=>window.scrollTo?.({top:0});
+let tick=null;
+const credit=x=>x.ok?(x.over?0.5:1):0;
+const pts=n=>Number.isInteger(n)?String(n):n.toFixed(1);
+function timerHTML(){return `<div class="timer" id="tm"><div class="tbar"><i id="tb"></i></div><span id="tt">1:00</span></div>`}
+function startTimer(t0){
+ const upd=()=>{const el=$('tt');if(!el){clearInterval(tick);return}
+  const s=Math.floor((Date.now()-t0)/1000),left=LIMIT-s;
+  if(left>=0){el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;$('tb').style.width=(left/LIMIT*100)+'%'}
+  else{$('tm').classList.add('over');el.textContent='Over 1 minute. Take your time and still answer.';$('tb').style.width='0'}};
+ clearInterval(tick);upd();tick=setInterval(upd,500);
+}
+const elapsed=t0=>Math.round((Date.now()-t0)/1000);
+
+function rail(){
+ const ph=S.phase,W=WARM.length;
+ $('p0').style.width=(ph==='start'?0:ph==='warm'?S.wi/W:1)*100+'%';
+ $('p1').style.width=(ph==='mc'?S.log.length/NQ:['start','warm'].includes(ph)?0:1)*100+'%';
+ $('p2').style.width=['done','review'].includes(ph)?'100%':'0';
+}
+function render(){clearInterval(tick);if(S.phase==='thesis')S.phase='mc';save();rail();document.body.classList.toggle('wide',S.phase==='review');({start,warm,mc,done,review})[S.phase]();}
+function choices(opts,order,sel){return `<ul class="opts">${order.map((oi,j)=>`<li><button class="opt${opts[oi]===IDK?' idk':''}" data-o="${oi}" aria-pressed="${sel===oi}"><span class="L">${'ABCDEF'[j]}</span><span>${fmt(opts[oi])}</span></button></li>`).join('')}</ul>`}
+function wire(){st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.o;st.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));$('nx').disabled=false})}
+
+function start(){
+ st.style.removeProperty('--k');
+ st.innerHTML=`<span class="tag">Before you begin</span>
+ <h2>Hi ${STUDENT}. This is a check, not a test.</h2>
+ <p>It shows ${TEACHER} what you already know about writing strong paragraphs. There are ${WARM.length} warm-up questions and then ${NQ} more multiple-choice questions. The multiple-choice questions change based on your answers, so some will be easier and some harder.</p>
+ <p>Every question has a <b>1-minute timer</b>. If time runs out, keep going and answer anyway: a right answer after the minute still gets half credit.</p>
+ <p>Do your honest best and don’t look anything up. If you really don’t know a warm-up answer, pick “I don’t know” instead of guessing.</p>
+ <div class="bar"><p class="note">About 15 to 20 minutes.</p><button class="btn" id="go">Start</button></div>`;
+ $('go').onclick=()=>{S=fresh();S.phase='warm';S.started=new Date().toISOString();S.cur={i:0,p:shuffle(WARM[0].o.length)};render();top()};
+}
+function warm(){
+ const w=WARM[S.wi];if(!S.cur||S.cur.i!=='w'+S.wi)S.cur={i:'w'+S.wi,p:shuffle(w.o.length),t0:Date.now()};
+ const opts=w.o.map(x=>x[0]).concat(w.idk?[IDK]:[]);const order=S.cur.p.concat(w.idk?[w.o.length]:[]);
+ st.style.setProperty('--k',WK[w.id]);
+ st.innerHTML=`<div class="qhead"><span class="tag">Warm-up ${S.wi+1} of ${WARM.length}</span>${timerHTML()}</div><h2>${fmt(w.q)}</h2>${choices(opts,order,S.sel)}
+ <div class="bar"><p class="note">Choose one, then continue.</p><button class="btn" id="nx" ${S.sel===null?'disabled':''}>Next</button></div>`;
+ wire();
+ startTimer(S.cur.t0);
+ $('nx').onclick=()=>{if(S.sel===null)return;const idk=S.sel===w.o.length,secs=elapsed(S.cur.t0);S.warm.push({id:w.id,pick:S.sel,idk,ok:S.sel===0,order,secs,over:secs>LIMIT});S.sel=null;S.cur=null;S.wi++;if(S.wi>=WARM.length)S.phase='mc';render();top()};
+}
+function mc(){
+ const i=S.log.length,s=skillAt(i),l=levelAt(i),it=ITEMS[s][l];
+ if(!S.cur||S.cur.i!==i){S.cur={i,p:shuffle(it.o.length),t0:Date.now()};S.sel=null}
+ st.style.setProperty('--k',SKC[s]);
+ st.innerHTML=`<div class="qhead"><span class="tag">Question ${i+1} of ${NQ}</span>${timerHTML()}</div><h2>${fmt(it.q)}</h2>
+ ${it.ctx?`<div class="ctx">${it.ctx.map(c=>`<p>${fmt(c)}</p>`).join('')}</div>`:''}
+ ${choices(it.o.map(x=>x[0]),S.cur.p,S.sel)}
+ <div class="bar"><p class="note">Choose one, then continue. You can’t go back.</p><button class="btn" id="nx" ${S.sel===null?'disabled':''}>${i<NQ-1?'Next':'Finish'}</button></div>`;
+ wire();
+ startTimer(S.cur.t0);
+ $('nx').onclick=()=>{if(S.sel===null)return;const secs=elapsed(S.cur.t0);S.log.push({s,l,pick:S.sel,ok:S.sel===0,order:S.cur.p,secs,over:secs>LIMIT});S.cur=null;S.sel=null;
+  if(S.log.length>=NQ){S.phase='done';S.finished=new Date().toISOString()}render();top()};
+}
+function stats(){
+ const team=S.warm.slice(0,4).reduce((a,w)=>a+credit(w),0),right=S.log.reduce((a,x)=>a+credit(x),0),slow=S.warm.concat(S.log).filter(x=>x.ok&&x.over).length;
+ const bands=SK.map(([s])=>bandOf(s)),good=bands.filter(b=>b!==null&&b>=2).length;
+ return `<div class="stats"><div><strong>${pts(team)}/4</strong><small>TEAM letters</small></div><div><strong>${pts(S.warm.slice(4).reduce((a,w)=>a+credit(w),0))}/2</strong><small>MLA and thesis</small></div><div><strong>${pts(right)}/${NQ}</strong><small>skill questions</small></div><div><strong>${good}/${NS}</strong><small>skills solid or strong</small></div></div>
+ ${slow?`<p class="note">${slow} right answer${slow===1?' was':'s were'} over the 1-minute limit, so ${slow===1?'it counts':'they count'} as half credit.</p>`:''}
+ <div class="ladder">${SK.map(([s,name],i)=>{const b=bands[i];return `<div class="sk" style="--k:${SKC[s]}"><span>${esc(name)}</span><div class="meter" aria-hidden="true">${[0,1,2,3].map(j=>`<i class="${b!==null&&j<=b?'on':''}"></i>`).join('')}</div><em>${b===null?'-':BANDS[b]}</em></div>`}).join('')}</div>`;
+}
+function report(){
+ const when=iso=>{try{return new Date(iso).toLocaleString()}catch(e){return iso}};
+ const L=[`${STUDENT}'s Writing Check (Sapiens)`,`Finished ${when(S.finished)}`,'',
+  `Scoring: right within 1 minute = 1, right after 1 minute = 1/2, wrong = 0`,'',`Warm-up: ${pts(S.warm.reduce((a,w)=>a+credit(w),0))}/${WARM.length}`];
+ S.warm.forEach((w,i)=>{const W=WARM[i];L.push(`  ${plain(W.q)} -> ${w.idk?IDK:plain(W.o[w.pick][0])} [${w.idk?"didn't know":w.ok?(w.over?'right, over time = 1/2':'right'):'wrong'}, ${w.secs}s]`)});
+ L.push('',`Skill questions: ${pts(S.log.reduce((a,x)=>a+credit(x),0))}/${NQ}`);
+ SK.forEach(([s,n])=>{const b=bandOf(s);L.push(`  ${n}: ${b===null?'-':BANDS[b]}`)});
+ L.push('','Every skill question:');
+ S.log.forEach((x,i)=>{L.push(`  ${i+1}. ${SK.find(y=>y[0]===x.s)[1]} (${['','easier','middle','harder'][x.l]}): ${x.ok?(x.over?'right, over time = 1/2':'right'):'wrong'}, ${x.secs}s`)});
+ L.push('','Missed questions:');
+ S.log.forEach((x,i)=>{if(!x.ok){const it=ITEMS[x.s][x.l];L.push(`  ${i+1}. [${SK.find(y=>y[0]===x.s)[1]}] ${plain(it.q)}`,`     Chose: ${plain(it.o[x.pick][0])}`,`     Correct: ${plain(it.o[0][0])}`)}});
+ if(S.log.every(x=>x.ok))L.push('  none');
+ return L.join('\n');
+}
+function done(){
+ st.style.removeProperty('--k');
+ st.innerHTML=`<span class="tag">Finished</span><h2>Nice work, ${STUDENT}. Here’s how you did.</h2>
+ <p class="note">Each skill had a middle-level question first. Getting it right led to a harder one; missing it led to an easier one.</p>
+ ${stats()}
+ <div class="done-bar"><button class="btn" id="rv">See answers and explanations</button><button class="btn ghost" id="cp">Copy results for ${TEACHER}</button><span id="copied"></span></div>
+ <p class="note" style="margin-top:12px">Copy your results and paste them into an email or message to ${TEACHER}.</p>
+ <textarea id="raw" readonly hidden aria-label="Results text"></textarea>`;
+ $('rv').onclick=()=>{S.phase='review';render();top()};
+ $('cp').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied.'}catch(e){$('raw').hidden=false;$('raw').value=t;$('raw').focus();$('raw').select();$('copied').textContent='Select all and copy the text below.'}};
+}
+function review(){
+ st.style.removeProperty('--k');
+ const card=(label,q,ctx,opts,order,pick,idk,idkWhy,over)=>{const ok=pick===0&&!idk;const v=idk?['q','You chose \u201cI don\u2019t know\u201d']:ok?(over?['q','Right, but over 1 minute (half credit)']:['y','Right']):['n','Not quite'];
+  const rows=order.map((oi,j)=>{const isIdk=oi===opts.length;const t=isIdk?IDK:opts[oi][0],why=isIdk?idkWhy:opts[oi][1];const correct=oi===0,picked=isIdk?idk:(oi===pick&&!idk);const cl=correct?'ok':picked?'bad':'';
+   return `<li><div class="ro ${cl} ${picked?'pk':''}"><span class="L">${'ABCDEF'[j]}</span><span>${picked||correct?`${picked?'<span class="badge me">Your answer</span> ':''}${correct?'<span class="badge y">Correct</span>':''}<br>`:''}${fmt(t)}</span></div><div class="why ${cl}">${fmt(why)}</div></li>`}).join('');
+  return `<div class="rq"><span class="tag">${label} · <span class="verdict ${v[0]}">${v[1]}</span></span><h2>${fmt(q)}</h2>${ctx?`<div class="ctx">${ctx.map(c=>`<p>${fmt(c)}</p>`).join('')}</div>`:''}<ul class="rv">${rows}</ul></div>`};
+ st.innerHTML=`<div class="bar" style="margin:0 0 8px"><button class="btn ghost" id="bk">← Back to results</button><span></span></div>
+ <span class="tag">Answers and explanations</span><h2>Every question, with why each choice is right or wrong</h2>
+ <h3>Warm-up</h3>${S.warm.map((w,i)=>{const W=WARM[i];return card(`Warm-up ${i+1}`,W.q,null,W.o,w.order,w.pick,w.idk,'Choosing this was honest. Now you know the answer for next time.',w.over)}).join('')}
+ <h3>Skill questions</h3>${S.log.map((x,i)=>{const it=ITEMS[x.s][x.l];return card(`Question ${i+1} · ${esc(SK.find(y=>y[0]===x.s)[1])}`,it.q,it.ctx,it.o,x.order,x.pick,false,'',x.over)}).join('')}
+ <div class="bar"><button class="btn ghost" id="bk2">← Back to results</button><button class="btn ghost" id="tp">Back to top</button></div>`;
+ $('bk').onclick=$('bk2').onclick=()=>{S.phase='done';render();top()};$('tp').onclick=top;
+}
+window.addEventListener('beforeunload',e=>{if(['warm','thesis','mc'].includes(S.phase)){e.preventDefault();e.returnValue=''}});
+const ready=window.claude?.hot?.ready;
+ready?ready(render):render();
+}
+</script>
